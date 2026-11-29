@@ -31,12 +31,14 @@ func _disable_plugin() -> void:
 
 func _enter_tree() -> void:
 	var gs = GitService.register_node(self)
+	var has_git = gs.is_git_available()
 
-	diff_gutter = DiffGutter.new()
-	add_child(diff_gutter)
-	gs.refresh_finished.connect(_on_git_refresh_finished)
-	gs.status_updated.connect(_on_git_status_updated)
-	diff_gutter.set_repos(gs.repos)
+	if has_git:
+		diff_gutter = DiffGutter.new()
+		add_child(diff_gutter)
+		gs.refresh_finished.connect(_on_git_refresh_finished)
+		gs.status_updated.connect(_on_git_status_updated)
+		diff_gutter.set_repos(gs.repos)
 
 	region_minimap = RegionMinimap.new()
 	add_child(region_minimap)
@@ -49,6 +51,8 @@ func _enter_tree() -> void:
 	if not is_instance_valid(script_dock): # if ScriptDock is available: add. Not a hard dep
 		return
 	script_dock.call_on_ready(script_dock.add_section.bind(GIT_SECTION, git_panel))
+	if not has_git:
+		return # the panel explains why it is empty
 
 	blame_tracker = BlameTracker.new()
 	blame_tracker.gutter = diff_gutter

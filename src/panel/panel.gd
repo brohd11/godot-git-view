@@ -126,6 +126,9 @@ func _bind_service() -> void:
 	_git = GitService.get_instance()
 	if not is_instance_valid(_git):
 		return
+	if not _git.is_git_available():
+		_show_no_git()
+		return
 
 	_git.status_updated.connect(_on_status_updated)
 	_git.commits_updated.connect(_on_commits_updated)
@@ -134,6 +137,17 @@ func _bind_service() -> void:
 		_on_status_updated(_git.current_repo)
 	if not _git.commits.is_empty():
 		_on_commits_updated(_git.current_repo)
+
+
+func _show_no_git() -> void:
+	for child in [top_row, blame_row, tab_container]:
+		child.hide()
+
+	var label = Label.new()
+	label.text = "git not found on PATH.\nInstall git and restart the editor."
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	add_child(label)
 
 
 func _apply_dock_data() -> void:
